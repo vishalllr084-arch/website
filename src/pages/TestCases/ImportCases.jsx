@@ -162,23 +162,23 @@ function ImportWizard({ enhancement }) {
 
   const destination = <Destination target={target} onChange={changeTarget} projects={accessible} suites={context.suites} modules={context.modules} enhancements={enhancementNames(context.cases)} lockProject={step > UPLOAD} />;
   const cancel = <Button disabled={saving} onClick={() => navigate(origin.to)}>Cancel</Button>;
-  const back = <><Button className="mr-auto" disabled={saving} onClick={() => { setSaveError(''); setStep(step - 1); }}>Back</Button>{cancel}</>;
+  const back = <><Button disabled={saving} onClick={() => { setSaveError(''); setStep(step - 1); }}>Back</Button>{cancel}</>;
   const next = (label, onClick, props) => <Button variant="primary" onClick={onClick} {...props}>{label}</Button>;
-  const footer = {
+  const actions = {
     [UPLOAD]: <>{cancel}{next('Upload and preview', upload, { busy: !!progress, disabled: !file })}</>,
     [MAPPING]: aiProgress ? <Button onClick={() => request.current.abort()}>Cancel AI formatting</Button> : <>{back}{next('Preview test cases', preview)}</>,
     [PREVIEW]: <>{back}{next('Validate records', () => setStep(VALIDATE))}</>,
     [VALIDATE]: <>{back}{next('Review import', () => setStep(CONFIRM), { disabled: blocked || !ready })}</>,
     [CONFIRM]: <>{back}{next(`Import ${plural(ready, 'test case')}`, save, { busy: saving, disabled: !ready || blocked })}</>,
-    [SUMMARY]: <><Button className="mr-auto" onClick={restart}>Import another file</Button><Button to="/cases?tab=imports">Import history</Button>{next('View test cases', () => navigate(origin.to))}</>,
+    [SUMMARY]: <><Button onClick={restart}>Import another file</Button><Button to="/cases?tab=imports">Import history</Button>{next('View test cases', () => navigate(origin.to))}</>,
   }[step];
 
-  const header = <PageHeader back={origin} showIcon title="Import test cases" description="Add test cases from a spreadsheet, a document or an export of another tool." />;
+  const header = <PageHeader back={origin} showIcon title="Import test cases" description="Add test cases from a spreadsheet, a document or an export of another tool." actions={accessible.length > 0 && actions} />;
   if (!accessible.length) return <>{header}<div className="panel"><NeedsProject canCreate={can('projects.manage')} /></div></>;
   return (
-    <div className="flex min-h-[calc(100dvh-7rem)] flex-col lg:min-h-[calc(100dvh-7.5rem)]">
+    <>
       {header}
-      <div className="panel mb-5 p-5 sm:p-6">
+      <div className="panel p-5 sm:p-6">
         <WizardSteps current={step} />
         {step === UPLOAD && <UploadStep file={file} onFile={pickFile} error={fileError} onError={setFileError} progress={progress} destination={destination} />}
         {step === MAPPING && (
@@ -205,9 +205,8 @@ function ImportWizard({ enhancement }) {
           </div>
         )}
       </div>
-      <div className="sticky bottom-0 z-10 -mx-4 mt-auto -mb-6 flex flex-wrap items-center justify-end gap-2 border-t bg-surface px-4 py-3 sm:-mx-6 sm:px-6 lg:-mx-8 lg:-mb-7 lg:px-8">{footer}</div>
       {blocker.state === 'blocked' && !saving && <ConfirmDialog title="Stop this import?" confirmLabel="Stop import" onClose={() => blocker.reset()} onConfirm={() => blocker.proceed()}>Nothing has been saved. The file, your mapping and your edits will be discarded.</ConfirmDialog>}
-    </div>
+    </>
   );
 }
 
