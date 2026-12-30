@@ -8,19 +8,19 @@ import { Button, IconButton } from './Button';
 
 const sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** back: { to, label } shows a breadcrumb to the parent page. Pages without one show the icon of their module, as in the sidebar. children go under the title. showIcon: also on a page with a breadcrumb. */
-export function PageHeader({ title, description, actions, back, showIcon = !back, children }) {
+/** back: { to, label } shows a breadcrumb to the parent page. Pages without one show the icon of their module, as in the sidebar. children go under the title. showIcon: also on a page with a breadcrumb. pinned: for a long form, stays in view while the page scrolls; on a phone only the actions do. */
+export function PageHeader({ title, description, actions, back, showIcon = !back, pinned, children }) {
   useTitle(typeof title === 'string' ? title : undefined);
   const Icon = moduleOf(useLocation().pathname)?.icon;
   return (
-    <header className="mb-6">
+    <header className={pinned ? 'max-sm:contents sm:sticky sm:top-16 sm:z-10 sm:-mx-6 sm:-mt-4 sm:mb-2 sm:bg-page sm:px-6 sm:py-4 lg:-mx-8 lg:px-8' : 'mb-6'}>
       {back && (
         <nav aria-label="Breadcrumb" className="mb-2 flex min-w-0 items-center gap-1.5 text-muted">
           <Link to={back.to} className="shrink-0 font-medium hover:text-brand hover:underline">{sentence(back.label)}</Link>
           <ChevronRight size={14} className="shrink-0" aria-hidden /><span className="truncate" aria-current="page">{title}</span>
         </nav>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-3 ${pinned ? 'max-sm:contents' : ''}`}>
         <div className="flex min-w-0 items-center gap-4">
           {showIcon && Icon && <span className="panel grid size-12 shrink-0 place-items-center text-brand max-sm:hidden"><Icon size={22} aria-hidden /></span>}
           <div className="min-w-0">
@@ -28,17 +28,17 @@ export function PageHeader({ title, description, actions, back, showIcon = !back
             {description && <p className="mt-0.5 max-w-2xl text-muted">{description}</p>}
           </div>
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className={`flex flex-wrap items-center gap-2 ${pinned ? 'max-sm:sticky max-sm:top-16 max-sm:z-10 max-sm:-mx-4 max-sm:mb-3 max-sm:bg-page max-sm:px-4 max-sm:py-3' : ''}`}>{actions}</div>}
       </div>
       {children}
     </header>
   );
 }
 
-/** deck: the navy panel, only for the results of the tests. */
+/** deck: the panel for the results of the tests, navy in the dark theme. */
 export function Panel({ title, description, actions, children, className = '', flush, deck }) {
   return (
-    <section data-theme={deck ? 'dark' : undefined} className={`${deck ? 'deck' : 'panel'} min-w-0 ${className}`}>
+    <section className={`${deck ? 'deck' : 'panel'} min-w-0 ${className}`}>
       {title && (
         <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-3">
           <div className="min-w-0"><h2 className="text-base font-bold">{title}</h2>{description && <p className="text-muted">{description}</p>}</div>

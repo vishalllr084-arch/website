@@ -74,7 +74,7 @@ export default function CycleDetail() {
   const columns = [
     { key: 'caseId', label: 'ID', className: 'whitespace-nowrap text-muted' },
     { key: 'name', label: 'Test case', className: 'min-w-60', sort: (r) => r.testCase.name, render: (r) => <><Link to={runLink(r)} className="row-link">{r.testCase.name}</Link><span className="block text-muted">{r.testCase.module}</span></> },
-    { key: 'priority', label: 'Priority', sort: (r) => r.testCase.priority, render: (r) => r.testCase.priority },
+    { key: 'priority', label: 'Priority', sort: (r) => r.testCase.priority, render: (r) => <Tag>{r.testCase.priority}</Tag> },
     { key: 'assignedTo', label: 'Assigned to', sort: (r) => (r.assignedTo ? lookup.userName(r.assignedTo) : ''), render: (r) => <Person user={lookup.user(r.assignedTo)} /> },
     { key: 'status', label: 'Status', sort: (r) => RUN_STATUSES.indexOf(r.status), render: (r) => (execute ? <ResultMenu testCase={r.testCase} run={r} /> : <StatusBadge status={r.status} />) },
     { key: 'executedAt', label: 'Last run', className: 'whitespace-nowrap', render: (r) => (r.executedAt ? timeAgo(r.executedAt) : <span className="text-muted">Never</span>) },

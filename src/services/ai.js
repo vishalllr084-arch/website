@@ -14,7 +14,7 @@ export async function aiStatus() {
 }
 
 export const REQUIREMENT_FILES = '.txt,.md,.docx';
-const MAX_REQUIREMENT_MB = 5;
+export const MAX_REQUIREMENT_MB = 5;
 
 /** The plain text of a requirement file. It is read in the browser. */
 export async function readRequirement(file) {

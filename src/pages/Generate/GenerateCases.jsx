@@ -40,12 +40,15 @@ function Generator() {
   const navigate = useNavigate();
   const [target, setTarget] = useState(() => ({ projectId: current || accessible[0].id, suiteId: '', module: '', enhancement: params.get('enhancement') || '' }));
   const [requirement, setRequirement] = useState('');
+  const [source, setSource] = useState(null); // { name, text } of the file the requirement came from
+  const [replacement, setReplacement] = useState(null); // a file that waits for permission to replace the text
   const [kinds, setKinds] = useState(['positive', 'negative', 'boundary']);
   const [count, setCount] = useState('5');
   const [status, setStatus] = useState(null);
   const [provider, setProvider] = useState('');
   const [consent, setConsent] = useState(false);
-  const [error, setError] = useState('');
+  const [submitted, setSubmitted] = useState(false); // what is missing shows after the first attempt
+  const [error, setError] = useState(''); // from writing or saving, in the review
   const [view, setView] = useState('form'); // or 'review'
   const [writing, setWriting] = useState(null); // { count, written } while the AI is at work
   const [drafts, setDrafts] = useState([]); // [{ key, selected, model, values }]
@@ -68,21 +71,37 @@ function Generator() {
   const inProject = cases.filter((c) => c.projectId === target.projectId);
   const change = (patch) => setTarget((t) => ({ ...t, ...patch }));
   const chosen = drafts.filter((d) => d.selected);
+  const length = requirement.trim().length;
+  const problems = {
+    requirement: length < MIN_LENGTH ? `Describe what to test, in at least ${MIN_LENGTH} characters.`
+      : length > limit?.text ? `The text has ${length.toLocaleString()} characters. This service reads up to ${limit.text.toLocaleString()} at a time. Shorten it, or do it in parts.` : '',
+    module: target.module ? '' : 'Choose the module the test cases belong to.',
+    kinds: kinds.length ? '' : 'Choose at least one kind of test.',
+    consent: provider === 'claude' && !consent ? 'Confirm that you may share this text with Anthropic.' : '',
+  };
+  const errors = submitted ? problems : {};
 
+  const changeRequirement = (text) => { setRequirement(text); if (!text) setSource(null); };
+  const applyFile = (file) => { setRequirement(file.text); setSource(file); setReplacement(null); };
   const openFile = async (file) => {
     if (!file) return;
     const text = await run(() => readRequirement(file));
-    if (typeof text === 'string') { setRequirement(text); setError(''); }
+    if (typeof text !== 'string') return;
+    const next = { name: file.name, text };
+    if (requirement.trim() && requirement !== source?.text) setReplacement(next); else applyFile(next);
   };
   const start = async () => {
-    const length = requirement.trim().length;
-    const problem = !target.module ? 'Choose the module the test cases belong to.'
-      : length < MIN_LENGTH ? `Describe what to test, in at least ${MIN_LENGTH} characters.`
-        : length > limit.text ? `The text has ${length.toLocaleString()} characters. This service reads up to ${limit.text.toLocaleString()} at a time. Shorten it, or do it in parts.`
-          : !kinds.length ? 'Choose at least one kind of test.'
-            : provider === 'claude' && !consent ? 'Confirm that you may share this text with Anthropic.' : '';
-    setError(problem);
-    if (problem) return;
+    const incomplete = Object.values(problems).some(Boolean);
+    setSubmitted(incomplete);
+    if (incomplete) {
+      setTimeout(() => {
+        const field = document.querySelector('main [aria-invalid="true"]');
+        field?.focus();
+        field?.scrollIntoView({ block: 'nearest' }); // focus alone leaves a tall field half behind the header
+      }, 0);
+      return;
+    }
+    setError('');
     const stop = new AbortController();
     request.current = stop;
     const wanted = Math.min(Number(count), limit.count);
@@ -166,40 +185,43 @@ function Generator() {
   return (
     <>
       <PageHeader
-        title="Generate test cases" description="Describe a requirement, and AI writes test cases with steps and expected results for you to review."
-        actions={drafts.length > 0 && <Button onClick={() => { setError(''); setView('review'); }}>Back to {plural(drafts.length, 'test case')}</Button>}
+        pinned title="Generate test cases" description="Describe a requirement, then check what AI writes before you save it."
+        actions={(
+          <>
+            {drafts.length > 0 && <Button onClick={() => { setError(''); setView('review'); }}>Back to {plural(drafts.length, 'test case')}</Button>}
+            <Button variant="primary" icon={Sparkles} disabled={!limit} onClick={start}>Write test cases</Button>
+          </>
+        )}
       />
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_25rem]">
-        <RequirementField value={requirement} onChange={(v) => { setRequirement(v); setError(''); }} onFile={openFile} busy={busy} limit={limit?.text} />
-        <div className="panel divide-y divide-line self-start lg:sticky lg:top-20">
+      {/* The margin keeps a field with a message, and its label, below the pinned header. */}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_25rem] [&_[aria-invalid=true]]:scroll-mt-46">
+        <RequirementField value={requirement} onChange={changeRequirement} fileName={source?.name} onFile={openFile} busy={busy} limit={limit?.text} error={errors.requirement} />
+        <div className="panel divide-y divide-line self-start">
           <Part title="Where do they belong?">
             <div className="grid gap-x-3 gap-y-3.5 sm:grid-cols-2">
               <SelectField label="Project" required value={target.projectId} onChange={(projectId) => change({ projectId, suiteId: '' })} options={accessible.map((p) => ({ value: p.id, label: p.name }))} />
-              <SelectField label="Module" required value={target.module} placeholder="Choose a module" options={modules} onChange={(module) => { change({ module }); setError(''); }} />
+              <SelectField label="Module" required value={target.module} placeholder="Choose a module" options={modules} error={errors.module} onChange={(module) => change({ module })} />
               <SelectField label="Test suite" value={target.suiteId} placeholder="No suite" options={projectSuites.map((s) => ({ value: s.id, label: s.name }))} onChange={(suiteId) => change({ suiteId, module: target.module || projectSuites.find((s) => s.id === suiteId)?.module || '' })} />
               <TextField label="Enhancement" title="Test cases with the same enhancement are tracked together." value={target.enhancement} placeholder="None" options={enhancementNames(inProject)} onChange={(enhancement) => change({ enhancement })} />
             </div>
           </Part>
           <Part title="What kind of tests?">
-            <div role="group" aria-label="Kinds of tests" className="flex flex-wrap gap-2">
+            <div role="group" aria-label="Kinds of tests" tabIndex={-1} aria-invalid={!!errors.kinds} aria-describedby={errors.kinds ? 'kinds-error' : undefined} className="flex flex-wrap gap-2 outline-none">
               {Object.entries(KINDS).map(([id, { label, hint }]) => {
                 const on = kinds.includes(id);
                 return <button key={id} type="button" aria-pressed={on} title={hint} onClick={() => setKinds((k) => (on ? k.filter((x) => x !== id) : [...k, id]))} className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 font-semibold transition-colors ${on ? '!border-brand bg-tint text-tint-ink' : '!border-line-strong text-muted hover:text-ink'}`}>{on && <Check size={14} strokeWidth={3} aria-hidden />}{label}</button>;
               })}
             </div>
+            {errors.kinds && <p id="kinds-error" className="mt-1.5 text-fail">{errors.kinds}</p>}
             <div className="mt-3.5 flex items-center justify-between gap-3">
               <label htmlFor="generate-count" className="font-semibold">At most</label>
               <Select id="generate-count" className="!w-40" value={String(Math.min(Number(count), limit?.count || 25))} onChange={setCount} options={[3, 5, 10, 15, 20, 25].filter((n) => n <= (limit?.count || 25)).map((n) => ({ value: String(n), label: plural(n, 'test case') }))} />
             </div>
           </Part>
-          <Part title="Who writes them?"><ServiceChoice status={status} value={provider} onChange={(p) => { setProvider(p); setError(''); }} consent={consent} onConsent={setConsent} onRetry={check} /></Part>
-          <div className="space-y-3 p-5">
-            {error && <Notice level="error" role="alert">{error}</Notice>}
-            <Button variant="primary" className="!h-11 w-full text-[0.9375rem]" icon={Sparkles} disabled={!limit} onClick={start}>Write test cases</Button>
-            <p className="text-center text-[0.8125rem] text-muted">You check them before anything is saved.</p>
-          </div>
+          <Part title="Who writes them?"><ServiceChoice status={status} value={provider} onChange={setProvider} consent={consent} onConsent={setConsent} onRetry={check} error={errors.consent} /></Part>
         </div>
       </div>
+      {replacement && <ConfirmDialog title="Replace the text?" confirmLabel="Replace text" onConfirm={() => applyFile(replacement)} onClose={() => setReplacement(null)}>The text in the field will be replaced by the text of {replacement.name}.</ConfirmDialog>}
       {blocker.state === 'blocked' && (
         <ConfirmDialog title="Leave without saving?" confirmLabel="Discard test cases" onConfirm={() => blocker.proceed()} onClose={() => blocker.reset()}>{plural(drafts.length, 'test case')} will be lost.</ConfirmDialog>
       )}

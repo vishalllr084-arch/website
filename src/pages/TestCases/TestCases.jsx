@@ -50,7 +50,7 @@ function CasesTable() {
     { key: 'name', label: 'Test case', className: 'min-w-60', render: (r) => <><Link className="font-semibold hover:text-brand hover:underline" to={`/cases/${r.id}`}>{r.name}</Link>{r.enhancement && <Link className="block w-fit text-muted hover:text-brand hover:underline" to={enhancementLink(r.enhancement)}>{r.enhancement}</Link>}</> },
     { key: 'module', label: 'Module', className: 'whitespace-nowrap' },
     { key: 'importance', label: 'Importance', sort: (r) => IMPORTANCE.indexOf(r.importance), render: (r) => <Tag>{r.importance}</Tag> },
-    { key: 'priority', label: 'Priority' },
+    { key: 'priority', label: 'Priority', render: (r) => <Tag>{r.priority}</Tag> },
     { key: 'assignedTo', label: 'Assigned to', sort: (r) => (r.assignedTo ? lookup.userName(r.assignedTo) : ''), render: (r) => <Person user={lookup.user(r.assignedTo)} /> },
     { key: 'status', label: 'Status', sort: (r) => CASE_STATUSES.indexOf(r.status), render: (r) => <ResultMenu testCase={r} run={openRuns.get(r.id)} status={r.status} /> },
     {

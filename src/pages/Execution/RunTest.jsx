@@ -6,7 +6,7 @@ import { Button } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/Feedback';
 import { TextArea } from '../../components/common/Fields';
 import { Details, PageHeader, Panel } from '../../components/common/Page';
-import { STATUS_STYLE, StatusBadge } from '../../components/common/Status';
+import { STATUS_STYLE, StatusBadge, Tag } from '../../components/common/Status';
 import { StepNumber } from '../../components/common/StepNumber';
 import { DefectForm } from '../../components/defects/DefectForm';
 import { DefectStatusMenu } from '../../components/defects/DefectStatus';
@@ -165,7 +165,7 @@ function RunPage({ run, cycle, testCase, queue }) {
           </>
         )}
       >
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1"><Link className="link" to={`/cases/${testCase.id}`}>{testCase.id}</Link>{execute && !again && run.status !== 'Not Executed' ? <ResultMenu testCase={testCase} run={run} /> : <StatusBadge status={run.status} />}<span>{testCase.priority}</span><span>{testCase.module}</span><span className="text-muted">Assigned to {userName(run.assignedTo)}</span></div>
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1"><Link className="link" to={`/cases/${testCase.id}`}>{testCase.id}</Link>{execute && !again && run.status !== 'Not Executed' ? <ResultMenu testCase={testCase} run={run} /> : <StatusBadge status={run.status} />}<Tag>{testCase.priority}</Tag><span>{testCase.module}</span><span className="text-muted">Assigned to {userName(run.assignedTo)}</span></div>
       </PageHeader>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem] xl:grid-rows-[auto_1fr]">
         {/* Above the steps on small screens, beside them on large ones. */}

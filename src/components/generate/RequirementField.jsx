@@ -1,6 +1,7 @@
-import { useId, useRef } from 'react';
-import { FileUp, MessageSquareText, Ruler, UserCheck } from 'lucide-react';
-import { REQUIREMENT_FILES } from '../../services/ai';
+import { useId, useRef, useState } from 'react';
+import { FileText, MessageSquareText, RefreshCw, Ruler, Upload, UploadCloud, UserCheck } from 'lucide-react';
+import { toast } from '../../context/uiStore';
+import { MAX_REQUIREMENT_MB, REQUIREMENT_FILES } from '../../services/ai';
 import { Button } from '../common/Button';
 
 /** Short requirements that show how much detail helps. Selecting one fills in the text. */
@@ -16,25 +17,45 @@ const HELPFUL = [
   { icon: MessageSquareText, title: 'Messages', text: 'What people see when it works and when it is refused.' },
 ];
 
-/** The text that the test cases are written from. limit: the most characters the AI service reads, when it is known. */
-export function RequirementField({ value, onChange, onFile, busy, limit }) {
+/** The text that the test cases are written from. fileName: the file it came from, if any. limit: the most characters the AI service reads, when it is known. */
+export function RequirementField({ value, onChange, fileName, onFile, busy, limit, error }) {
   const id = useId();
   const fileInput = useRef(null);
+  const [dragging, setDragging] = useState(false);
   const length = value.trim().length;
   const over = limit && length > limit;
+  // Only files: dragging selected text into the field still works as usual.
+  const hasFiles = (e) => e.dataTransfer.types.includes('Files');
+  const drop = (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    setDragging(false);
+    if (busy) return;
+    if (e.dataTransfer.files.length > 1) toast('Drop one file at a time.', 'error');
+    else onFile(e.dataTransfer.files[0]);
+  };
+  const Icon = fileName && !dragging ? FileText : UploadCloud;
   return (
-    <section className="panel flex min-w-0 flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-3">
-        <h2 className="text-base font-bold">What should be tested?</h2>
-        <Button size="sm" icon={FileUp} busy={busy} onClick={() => fileInput.current.click()}>Open a file</Button>
-        <input ref={fileInput} type="file" hidden aria-label="Requirement file" accept={REQUIREMENT_FILES} onChange={(e) => { onFile(e.target.files[0]); e.target.value = ''; }} />
-      </div>
+    <section
+      className="panel flex min-w-0 flex-col" onDrop={drop}
+      onDragOver={(e) => { if (hasFiles(e)) { e.preventDefault(); setDragging(true); } }} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false); }}
+    >
+      <h2 className="px-5 pt-4 pb-3 text-base font-bold">What should be tested?</h2>
       <div className="flex flex-1 flex-col px-5 pb-5">
+        <div className={`mb-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-dashed px-4 py-3 transition-colors ${dragging ? '!border-brand bg-brand/8' : '!border-line-strong bg-sunken'}`}>
+          <Icon size={26} className="shrink-0 text-brand" aria-hidden />
+          <div role="status" className="min-w-0 flex-1 basis-52">
+            <p className="font-semibold break-words">{dragging ? 'Drop the file to use it' : fileName || 'Upload a requirement file'}</p>
+            <p className="text-[0.8125rem] text-muted">{fileName && !dragging ? 'Its text is in the field below. You can still change it.' : `Drop it here or choose it. Word (.docx), text or Markdown, up to ${MAX_REQUIREMENT_MB} MB.`}</p>
+          </div>
+          <Button icon={fileName ? RefreshCw : Upload} busy={busy} onClick={() => fileInput.current.click()}>{fileName ? 'Replace file' : 'Upload file'}</Button>
+          <input ref={fileInput} type="file" hidden aria-label="Requirement file" accept={REQUIREMENT_FILES} onChange={(e) => { onFile(e.target.files[0]); e.target.value = ''; }} />
+        </div>
         <label htmlFor={id} className="mb-1.5 block font-semibold">Requirement<span className="text-fail" aria-hidden> *</span></label>
-        <div className="input !flex min-h-64 flex-1 flex-col !p-0 focus-within:!border-brand focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand)_22%,transparent)]">
+        <div className={`input !flex min-h-64 flex-1 flex-col !p-0 ${error ? '!border-fail focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--fail)_22%,transparent)]' : 'focus-within:!border-brand focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand)_22%,transparent)]'}`}>
           <textarea
-            id={id} aria-required aria-describedby={`${id}-note`} value={value} onChange={(e) => onChange(e.target.value)}
-            placeholder="Paste a user story, acceptance criteria or a release note, or describe what to test in your own words."
+            id={id} aria-required aria-invalid={!!error} aria-describedby={error ? `${id}-error ${id}-note` : `${id}-note`} value={value} onChange={(e) => onChange(e.target.value)}
+            placeholder="Or paste a user story, acceptance criteria or a release note here, or describe what to test in your own words."
             className="block w-full flex-1 resize-none bg-transparent px-4 py-3.5 text-[0.9375rem] leading-relaxed outline-none"
           />
           <div className="flex min-h-11 flex-wrap items-center gap-x-1 gap-y-1 border-t px-2 py-1.5">
@@ -47,9 +68,10 @@ export function RequirementField({ value, onChange, onFile, busy, limit }) {
             {limit && <span className={`ml-auto px-2 text-[0.8125rem] tabular-nums ${over ? 'font-semibold text-fail' : 'text-muted'}`}>{length.toLocaleString()} of {limit.toLocaleString()} characters</span>}
           </div>
         </div>
+        {error && <p id={`${id}-error`} className="mt-1 text-fail">{error}</p>}
         <div id={`${id}-note`} className="mt-5">
           <p className="font-semibold">Good to mention<span className="font-normal text-muted">, because what is missing is guessed or left out</span></p>
-          <ul className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-3">
+          <ul className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-3 lg:max-xl:grid-cols-1">
             {HELPFUL.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex items-start gap-2.5"><Icon size={18} className="mt-0.5 shrink-0 text-brand" aria-hidden /><span><span className="block font-semibold">{title}</span><span className="block text-[0.8125rem] text-muted">{text}</span></span></li>
             ))}

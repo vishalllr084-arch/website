@@ -5,7 +5,7 @@ import { ExportMenu } from '../../components/common/ExportMenu';
 import { EmptyState } from '../../components/common/Feedback';
 import { Select } from '../../components/common/Fields';
 import { PageHeader } from '../../components/common/Page';
-import { StatusBadge, STATUS_STYLE } from '../../components/common/Status';
+import { LEVEL_COLORS, StatusBadge, STATUS_STYLE, Tag } from '../../components/common/Status';
 import { ResultsTrend, StatusBreakdown, ValueBars } from '../../components/reports/Charts';
 import { useLookup, useScope, useUrlFilters } from '../../hooks/useApp';
 import { exportTable } from '../../services/importExport';
@@ -40,6 +40,7 @@ export default function Reports() {
     if (v == null) return <span className="text-muted">None</span>;
     if (c.key === 'day' || c.date) return <span className="whitespace-nowrap">{formatDate(v)}</span>;
     if (c.key === 'status' && STATUS_STYLE[v]) return <StatusBadge status={v} />;
+    if (['importance', 'severity', 'priority'].includes(c.key) && LEVEL_COLORS[v]) return <Tag>{v}</Tag>;
     return c.percent ? `${v}%` : v;
   };
   const doExport = (format) => exportTable({

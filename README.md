@@ -18,7 +18,7 @@ There are two ways to run TestDeck:
 | Command | Sign-in | Where the data is |
 | --- | --- | --- |
 | `npm start` | Yes | In a PostgreSQL database, shared by everyone who signs in |
-| `npm run dev` | No. The menu at the top right switches between users, or logs out and asks who is next | In this browser only |
+| `npm run dev` | No password. To change to another user, log out in the menu at the top right and choose one on the login page | In this browser only |
 
 Both use the same address, so only one can run at a time. Stop it with Ctrl+C.
 
@@ -107,7 +107,7 @@ With the server, the same change is checked again there by `server/access.ts`. I
 Colors are variables at the top of `src/index.css`, with one set for light mode and one for dark mode. Change them there, not in a page.
 
 - `PageHeader` in `components/common/Page.jsx` starts every page. It takes the icon from `components/layout/navigation.js`.
-- `Panel` is the white card. `<Panel deck>` is the navy one, and is only for the progress of a project, suite, enhancement or cycle.
+- `Panel` is the white card. `<Panel deck>` is only for the progress of a project, suite, enhancement or cycle. It is white too, and navy in dark mode.
 - `Toolbar` holds the search and filters above a table. Give the search field the class `SEARCH`.
 - `StatStrip` shows a row of figures, and `StatusSummary` shows the results of a set of tests.
 
@@ -178,7 +178,7 @@ The files can be imported again. They have no IDs, so test cases are found by na
 
 Select Import Test Cases in the sidebar, or use the button on the Test Cases page. The import opens as a full page. You need a project first. It reads Excel (`.xlsx`, `.xls`), CSV, JSON and Word (`.docx`) files up to 20 MB and 20,000 rows. Column names do not matter: the import matches the ones it recognizes, and you choose the rest. Nothing is saved until you confirm the import.
 
-- **Layouts**: one row per test case with numbered steps in a cell, one row per step, or steps nested in JSON. The page has sample files, including one with the same columns as the test case export.
+- **Layouts**: one row per test case with numbered steps in a cell, one row per step, or steps nested in JSON. The page shows sample files and downloads them, each with its own test cases. One has the same columns as the test case export.
 - **Existing test cases** are found by ID, then by the ID in the original file, then by name. You choose whether to update them, skip them, or import copies.
 - **New modules** in the file are added to Settings when you confirm the import, if your role may change settings. The Validate step lets you turn this off.
 - **Columns with no matching field** can be ignored or kept as additional fields on the test case.

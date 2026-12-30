@@ -19,7 +19,7 @@ export function DraftCard({ draft, number, similar, editing, onEdit, onChange, o
         <input type="checkbox" className="mt-1" aria-label={`Select ${v.name}`} checked={selected} onChange={(e) => onChange({ selected: e.target.checked })} />
         <div className="min-w-0 flex-1">
           <h2 className="text-base font-bold break-words">{v.name || 'No name'}</h2>
-          <p className="mt-0.5 flex flex-wrap gap-x-4 gap-y-1 text-muted"><span>{KINDS[v.kind]?.label}</span><Tag>{v.importance}</Tag><span>{v.priority}</span></p>
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted"><span>{KINDS[v.kind]?.label}</span><Tag>{v.importance}</Tag><Tag>{v.priority}</Tag></p>
         </div>
         <Button size="sm" icon={editing ? undefined : Pencil} onClick={() => onEdit(!editing)}>{editing ? 'Done' : 'Edit'}</Button>
         <IconButton icon={Trash2} label={`Remove ${v.name}`} onClick={onRemove} />

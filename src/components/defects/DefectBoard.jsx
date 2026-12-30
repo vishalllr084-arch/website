@@ -19,7 +19,7 @@ function Card({ defect: d, latest, renderLink, draggable, onDrag }) {
       <div className="flex items-center justify-between gap-2 text-muted"><span>{d.id}</span><DefectStatusMenu defect={d} /></div>
       <p className="mt-1.5 break-words">{renderLink(d)}</p>
       <p className="truncate text-muted">{d.module}</p>
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1"><Tag>{d.severity}</Tag><span>{d.priority}</span><DueDate defect={d} empty={null} /></div>
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1"><Tag>{d.severity}</Tag><Tag>{d.priority}</Tag><DueDate defect={d} empty={null} /></div>
       <RetestHint defect={d} latest={latest} />
       <div className="mt-2 border-t pt-2"><DefectAssignMenu defect={d} /></div>
     </li>

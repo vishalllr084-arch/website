@@ -73,7 +73,7 @@ function DefectPage({ defect: d, back }) {
         )}
       >
         <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <span className="text-muted">{d.id}</span><DefectStatusMenu defect={d} /><Tag>{d.severity}</Tag><span>{d.priority}</span>
+          <span className="text-muted">{d.id}</span><DefectStatusMenu defect={d} /><Tag>{d.severity}</Tag><Tag>{d.priority}</Tag>
           <span className="flex items-center gap-2"><span className="text-muted">Assigned to</span><DefectAssignMenu defect={d} /></span>
         </div>
       </PageHeader>

@@ -9,7 +9,7 @@ export default function AppLayout() {
   const [open, setOpen] = useState(false);
   const loading = useNavigation().state === 'loading';
   const loggedOut = useUi((s) => s.loggedOut);
-  if (loggedOut && !SIGN_IN) return <Navigate to="/logged-out" replace />;
+  if (loggedOut && !SIGN_IN) return <Navigate to="/login" replace />;
   return (
     <div className="flex min-h-dvh">
       <a href="#main" className="sr-only z-50 rounded-lg bg-brand px-3 py-2 text-on-brand focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>

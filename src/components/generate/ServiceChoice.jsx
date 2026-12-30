@@ -3,7 +3,7 @@ import { Button } from '../common/Button';
 import { Notice } from '../import/parts';
 
 /** Which AI writes the test cases. Where the text goes is the most important thing to know here, so it is on the choice itself. */
-export function ServiceChoice({ status, value, onChange, consent, onConsent, onRetry }) {
+export function ServiceChoice({ status, value, onChange, consent, onConsent, onRetry, error }) {
   if (!status) return <p className="text-muted" role="status">Checking what is available.</p>;
   if (!status.local && !status.claude) {
     return (
@@ -34,11 +34,12 @@ export function ServiceChoice({ status, value, onChange, consent, onConsent, onR
         })}
       </div>
       {value === 'claude' && (
-        <label className="mt-2 flex cursor-pointer items-start gap-3 rounded-xl border bg-sunken px-3.5 py-3">
-          <input type="checkbox" className="mt-0.5" checked={consent} onChange={(e) => onConsent(e.target.checked)} />
+        <label className={`mt-2 flex cursor-pointer items-start gap-3 rounded-xl border bg-sunken px-3.5 py-3 ${error ? '!border-fail' : ''}`}>
+          <input type="checkbox" className="mt-0.5" aria-invalid={!!error} aria-describedby={error ? 'consent-error' : undefined} checked={consent} onChange={(e) => onConsent(e.target.checked)} />
           <span className="text-[0.8125rem]">I may share this with Anthropic: the requirement, the module and enhancement names, and the names of up to 100 test cases of this module. Nothing else is sent.</span>
         </label>
       )}
+      {error && <p id="consent-error" className="mt-1 text-fail">{error}</p>}
     </div>
   );
 }

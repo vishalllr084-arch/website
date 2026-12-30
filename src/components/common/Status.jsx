@@ -32,8 +32,13 @@ export function StatusIcon({ status }) {
   return <span className={`grid size-5 shrink-0 place-items-center rounded-md ${cell}`} aria-hidden>{status !== 'Not Executed' && <Icon size={12} strokeWidth={3} />}</span>;
 }
 
+/** Importance, severity and priority share one scale, from red to green. */
+export const LEVEL_COLORS = {
+  Critical: 'var(--level-critical)', High: 'var(--level-high)', Medium: 'var(--level-medium)', Low: 'var(--level-low)',
+  P0: 'var(--level-critical)', P1: 'var(--level-high)', P2: 'var(--level-medium)', P3: 'var(--level-low)',
+};
+
 const TONES = {
-  Critical: 'var(--fail)', High: 'var(--blocked)', Medium: 'var(--chart)', Low: 'var(--idle)',
   New: 'var(--chart)', Open: 'var(--fail)', Reopened: 'var(--fail)', 'In Progress': 'var(--blocked)', Fixed: 'var(--retest)', Retest: 'var(--retest)', Closed: 'var(--pass)', Rejected: 'var(--idle)',
   Active: 'var(--pass)', 'On Hold': 'var(--blocked)', Completed: 'var(--chart)', Archived: 'var(--idle)', Inactive: 'var(--idle)', Planned: 'var(--idle)',
   'Completed with errors': 'var(--blocked)', Failed: 'var(--fail)',
@@ -41,8 +46,10 @@ const TONES = {
   'Not started': 'var(--idle)', 'Needs attention': 'var(--fail)', 'All passed': 'var(--pass)',
 };
 
-/** A labelled dot for importance, severity, defect, project and cycle states. */
+/** A labelled dot for defect, project and cycle states. Importance, severity and priority are white on the color of their level. */
 export function Tag({ children }) {
+  const level = LEVEL_COLORS[children];
+  if (level) return <span className="inline-flex h-6 items-center rounded-md px-2 text-xs font-semibold whitespace-nowrap text-white" style={{ background: level }}>{children}</span>;
   return (
     <span className="inline-flex items-center gap-2 whitespace-nowrap">
       <span className="size-2 shrink-0 rounded-full" style={{ background: TONES[children] || 'var(--idle)' }} aria-hidden />{children}

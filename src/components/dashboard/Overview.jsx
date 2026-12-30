@@ -14,7 +14,7 @@ export function Overview({ projects, suites, cases, open, total, automation }) {
     { label: 'Open defects', value: open.length, note: `${open.filter((d) => d.severity === 'Critical').length} critical`, icon: Bug, to: '/defects?view=open' },
   ];
   return (
-    <div className="deck overflow-hidden" data-theme="dark">
+    <div className="deck overflow-hidden">
       <div className="grid lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[27.5rem_minmax(0,1fr)]">
         <section className="p-5 sm:p-6 max-lg:border-b lg:border-r">
           <h2 className="text-base font-bold">Pass percentage</h2>

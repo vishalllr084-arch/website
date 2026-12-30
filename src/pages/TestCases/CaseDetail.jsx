@@ -101,7 +101,7 @@ export default function CaseDetail() {
         )}
       >
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="text-muted">{c.id}</span><ResultMenu testCase={c} run={openRun} status={c.status} /><Tag>{c.importance}</Tag><span>{c.priority}</span><span>{c.type}</span>
+          <span className="text-muted">{c.id}</span><ResultMenu testCase={c} run={openRun} status={c.status} /><Tag>{c.importance}</Tag><Tag>{c.priority}</Tag><span>{c.type}</span>
         </div>
       </PageHeader>
 

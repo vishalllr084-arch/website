@@ -4,7 +4,7 @@ import { useDropzone } from 'react-dropzone';
 import { useAction } from '../../hooks/useApp';
 import { checkFile, IMPORT_FORMATS, MAX_IMPORT_MB } from '../../services/import/parseFile';
 import { downloadSample, SAMPLE_FORMATS, SAMPLE_LAYOUTS } from '../../services/import/templates';
-import { fileSize } from '../../utils/format';
+import { fileSize, plural } from '../../utils/format';
 import { Button } from '../common/Button';
 import { SelectField, TextField } from '../common/Fields';
 import { Block, Check, Notice, Progress } from './parts';
@@ -31,15 +31,27 @@ export function Destination({ target, onChange, projects, suites, modules, enhan
 function Samples() {
   const [layout, setLayout] = useState('standard');
   const [run, busy] = useAction();
+  const { label, columns, cases, rows, perStep } = SAMPLE_LAYOUTS.find((l) => l.value === layout);
   return (
     <Block title="Sample files" hint="Your file does not have to look like these. Use one if you are starting from nothing.">
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
         <SelectField label="Layout" className="w-full sm:w-72" value={layout} onChange={setLayout} options={SAMPLE_LAYOUTS} />
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Download sample">
-          {SAMPLE_FORMATS.map(([format, name]) => <Button key={format} disabled={busy} aria-label={`Download ${name} sample`} onClick={() => run(() => downloadSample(layout, format), 'Sample downloaded')}>{name}</Button>)}
+        <div role="group" aria-labelledby="sample-formats">
+          <p id="sample-formats" className="mb-1.5 font-semibold">Download as</p>
+          <div className="flex flex-wrap gap-2">
+            {SAMPLE_FORMATS.map(([format, name]) => <Button key={format} disabled={busy} aria-label={`Download ${name} sample`} onClick={() => run(() => downloadSample(layout, format), 'Sample downloaded')}>{name}</Button>)}
+          </div>
         </div>
       </div>
-      <p className="mt-2 text-muted">Columns: {SAMPLE_LAYOUTS.find((l) => l.value === layout).columns.join(', ')}</p>
+      <p className="mt-4 mb-2 text-muted" role="status">This sample has {plural(cases.length, 'test case')} in {columns.length} columns, with one row for each {perStep ? 'step' : 'test case'}.</p>
+      <div key={layout} role="region" aria-label={`Sample: ${label}`} tabIndex={0} className="max-h-96 overflow-auto rounded-xl border">
+        <table className="w-full text-left text-[0.8125rem]">
+          <thead className="sticky top-0 bg-sunken text-muted"><tr>{columns.map((c) => <th key={c} scope="col" className="px-3 py-2 font-semibold whitespace-nowrap">{c}</th>)}</tr></thead>
+          <tbody className="divide-y divide-line">
+            {rows.map((r, i) => <tr key={i} className="align-top">{columns.map((c) => <td key={c} className={`px-3 py-2 whitespace-pre-line ${r[c].length > 24 ? 'min-w-56' : ''}`}>{r[c]}</td>)}</tr>)}
+          </tbody>
+        </table>
+      </div>
     </Block>
   );
 }
@@ -54,7 +66,7 @@ export function UploadStep({ file, onFile, error, onError, progress, destination
     },
   });
   return (
-    <div className="grid gap-x-8 gap-y-7 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr]">
+    <div className="grid grid-cols-1 gap-x-8 gap-y-7 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr]">
       <Block title="File">
         <div {...getRootProps({ className: `rounded-xl border border-dashed grid min-h-56 place-content-center p-6 text-center transition-colors sm:p-8 ${isDragActive ? '!border-brand bg-brand/8' : '!border-line-strong bg-sunken'}` })}>
           <input {...getInputProps({ 'aria-label': 'Test case file' })} />

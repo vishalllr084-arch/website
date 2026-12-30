@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bell, Bug, Check, ChevronDown, FolderKanban, KeyRound, Layers, ListChecks, LogOut, Menu as MenuIcon, Moon, PlayCircle, Plus, Search, Sparkles, Sun } from 'lucide-react';
+import { Bell, Bug, ChevronDown, FolderKanban, KeyRound, Layers, ListChecks, LogOut, Menu as MenuIcon, Moon, PlayCircle, Plus, Search, Sparkles, Sun } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useData } from '../../context/dataStore';
 import { SIGN_IN, signOut } from '../../context/sessionStore';
 import { isDark, usePageTheme, useUi } from '../../context/uiStore';
 import { useAction, useCan, useCurrentUser, useScope } from '../../hooks/useApp';
@@ -86,40 +85,30 @@ function NotificationBell() {
 
 const item = 'flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left font-medium -outline-offset-2 hover:bg-ink/5';
 
-function AccountActions({ me, close }) {
-  const [run, busy] = useAction();
-  return (
-    <>
-      <div className="border-b bg-sunken px-4 py-3"><p className="font-bold break-words">{me.name}</p><p className="break-words text-muted">{me.email}</p><p className="text-muted">{me.role}</p></div>
-      <div className="p-1.5">
-        <Link to="/settings" onClick={close} className={item}><KeyRound size={16} className="text-muted" aria-hidden />Password and devices</Link>
-        <button type="button" disabled={busy} onClick={() => run(signOut)} className={item}><LogOut size={16} className="text-muted" aria-hidden />Sign out</button>
-      </div>
-    </>
-  );
-}
-
 function UserMenu() {
   const me = useCurrentUser();
-  const users = useData((s) => s.users);
-  const setUserId = useUi((s) => s.setUserId);
+  const [run, busy] = useAction();
   return (
     <Popover
       className="w-76"
       trigger={(p) => <button type="button" aria-label={`Account: ${me.name}, ${me.role}`} className="flex items-center gap-2.5 rounded-lg p-1 pr-2 text-left transition-colors hover:bg-ink/8" {...p}><Avatar name={me.name} size="size-8 text-xs" /><span className="hidden leading-tight xl:block"><span className="block font-semibold">{me.name}</span><span className="text-xs text-muted">{me.role}</span></span><ChevronDown size={14} className="text-muted max-sm:hidden" aria-hidden /></button>}
     >
-      {(close) => (SIGN_IN ? <AccountActions me={me} close={close} /> : (
+      {(close) => (
         <>
-          <div className="border-b bg-sunken px-4 py-3"><p className="font-bold">Switch user</p><p className="text-muted">Data is in this browser only, so there are no passwords. Try the app as any role.</p></div>
-          <ul className="max-h-96 overflow-y-auto p-1.5">
-            {users.filter((u) => u.status === 'Active').map((u) => (
-              <li key={u.id}><button type="button" className={`flex w-full items-center gap-3 rounded-md px-2.5 py-1.5 text-left -outline-offset-2 ${u.id === me.id ? 'bg-tint' : 'hover:bg-ink/5'}`} onClick={() => { setUserId(u.id); close(); }}><Avatar name={u.name} size="size-8 text-xs" /><span className="flex-1 leading-tight font-medium">{u.name}<span className="block text-xs font-normal text-muted">{u.role}</span></span>{u.id === me.id && <Check size={16} className="text-brand" aria-label="Current user" />}</button></li>
-            ))}
-          </ul>
-          {/* A page of its own, so leaving a page with unsaved changes asks first. */}
-          <div className="border-t p-1.5"><Link to="/logged-out" onClick={close} className={item}><LogOut size={16} className="text-muted" aria-hidden />Log out</Link></div>
+          <div className="flex items-center gap-3 border-b px-4 py-3.5">
+            <Avatar name={me.name} size="size-10 text-sm" />
+            <div className="min-w-0"><p className="font-bold break-words">{me.name}</p><p className="break-words text-muted">{me.email}</p><p className="text-muted">Role: {me.role}</p></div>
+          </div>
+          <div className="p-1.5">
+            {SIGN_IN ? (
+              <>
+                <Link to="/settings" onClick={close} className={item}><KeyRound size={16} className="text-muted" aria-hidden />Password and devices</Link>
+                <button type="button" disabled={busy} onClick={() => run(signOut)} className={item}><LogOut size={16} className="text-muted" aria-hidden />Sign out</button>
+              </>
+            ) : <Link to="/login" onClick={close} className={item}><LogOut size={16} className="text-muted" aria-hidden />Log out</Link>/* a page of its own, so leaving unsaved changes asks first */}
+          </div>
         </>
-      ))}
+      )}
     </Popover>
   );
 }
@@ -134,7 +123,7 @@ export function Topbar({ onMenu }) {
     return () => document.removeEventListener('keydown', onKey);
   }, []);
   return (
-    <header data-theme="dark" className="frame lg:sheet-corner sticky top-0 z-20 flex h-16 items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:pr-8 lg:pl-5">
+    <header data-theme={dark ? 'dark' : 'light'} className={`sticky top-0 z-20 flex h-16 items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:pr-8 lg:pl-5 ${dark ? 'frame lg:sheet-corner' : 'border-b bg-surface text-ink'}`}>
       <IconButton icon={MenuIcon} size={20} label="Open navigation" className="-ml-1.5 lg:hidden" onClick={onMenu} />
       <button type="button" onClick={() => setSearching(true)} aria-label="Search" className="mr-auto flex h-9 min-w-0 items-center gap-2.5 rounded-lg border !border-line bg-page px-3 text-muted transition-colors hover:!border-line-strong hover:text-ink sm:w-full sm:max-w-lg">
         <Search size={16} className="shrink-0" aria-hidden /><span className="hidden truncate sm:inline">Search test cases, defects and pages</span><kbd className="ml-auto hidden shrink-0 rounded bg-ink/10 px-1.5 font-sans text-xs leading-5 md:inline">Ctrl K</kbd>

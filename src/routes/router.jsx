@@ -44,4 +44,4 @@ export const router = createBrowserRouter([{
     page('settings', () => import('../pages/Settings/Settings')),
     { path: '*', element: <EmptyState icon={SearchX} title="Page not found" action={<Button variant="primary" to="/">Go to dashboard</Button>}>The address may be mistyped, or the page was removed.</EmptyState> },
   ],
-}, ...(SIGN_IN ? [] : [{ ...page('/logged-out', () => import('../pages/Auth/LoggedOut')), hydrateFallbackElement: <PageLoader /> }])]);
+}, ...(SIGN_IN ? [] : [{ ...page('/login', () => import('../pages/Auth/Login')), hydrateFallbackElement: <PageLoader /> }])]);

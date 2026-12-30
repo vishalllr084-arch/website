@@ -1,18 +1,33 @@
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { usePageTheme } from '../../context/uiStore';
 import { useTitle } from '../../hooks/useApp';
 import { Field } from '../common/Fields';
+import { TestRun } from './TestRun';
 
-/** The page around sign-in, first start and changing a temporary password. */
-export function AuthShell({ title, description, wide, children }) {
+/** The page around sign-in, first start and changing a temporary password. test: { name, steps } shows the form next to a test case that runs along. */
+export function AuthShell({ title, description, wide, test, children }) {
   useTitle(title);
-  const theme = usePageTheme();
+  const logo = <p className="flex items-center gap-2.5 text-lg font-bold tracking-tight"><img src="/favicon.svg" alt="" className="size-8" />TestDeck</p>;
+  if (test) {
+    return (
+      <main className="grid min-h-dvh bg-surface lg:grid-cols-2">
+        <div className="mx-auto flex w-full max-w-sm flex-col px-4 py-8 sm:px-0 lg:py-10">
+          {logo}
+          <section className="my-auto py-10">
+            <h1 className="text-[2rem] leading-10 font-bold">{title}</h1>
+            {description && <p className="mt-1.5 text-[0.9375rem] text-muted">{description}</p>}
+            <div className="mt-7">{children}</div>
+          </section>
+        </div>
+        <TestRun {...test} />
+      </main>
+    );
+  }
   return (
-    <main data-theme="dark" className="frame grid min-h-dvh place-items-center px-4 py-10">
+    <main className="grid min-h-dvh place-items-center px-4 py-10">
       <div className={`w-full ${wide ? 'max-w-2xl' : 'max-w-md'}`}>
-        <p className="mb-7 flex items-center justify-center gap-3 text-xl font-bold tracking-tight"><img src="/favicon.svg" alt="" className="size-9" />TestDeck</p>
-        <section data-theme={theme} className="float !rounded-2xl p-6 sm:p-8">
+        {logo}
+        <section className="panel mt-6 p-6 sm:p-8">
           <h1 className="text-[1.375rem] leading-8 font-bold">{title}</h1>
           {description && <p className="mt-1 text-muted">{description}</p>}
           <div className="mt-6">{children}</div>

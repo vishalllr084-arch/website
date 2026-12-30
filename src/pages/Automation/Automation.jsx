@@ -66,7 +66,7 @@ export default function Automation() {
     { key: 'id', label: 'ID', className: 'whitespace-nowrap text-muted' },
     { key: 'name', label: 'Test case', className: 'min-w-60', render: (c) => <><Link className="row-link" to={`/cases/${c.id}`}>{c.name}</Link><span className="block text-muted">{c.module}</span></> },
     { key: 'type', label: 'Type' },
-    { key: 'priority', label: 'Priority' },
+    { key: 'priority', label: 'Priority', render: (c) => <Tag>{c.priority}</Tag> },
   ];
   const state = { key: 'automation', label: 'Automation', sort: (c) => (c.automation ? AUTOMATION_STATES.indexOf(c.automation) : 9), render: (c) => <AutomationMenu testCase={c} /> };
   const columns = tab === 'candidates' ? [

@@ -47,7 +47,7 @@ export function PreviewStep({ records, context, newModules, onChange, filter, on
     { key: 'module', label: 'Module', className: 'whitespace-nowrap', sort: (r) => r.data.module || r.values.module, render: (r) => r.data.module || r.values.module || r.match?.module || <span className="text-muted">Not set</span> },
     { key: 'steps', label: 'Steps', align: 'right', sort: (r) => r.steps.length, render: (r) => r.steps.length },
     { key: 'importance', label: 'Importance', sort: (r) => r.data.importance, render: (r) => (r.data.importance ? <Tag>{r.data.importance}</Tag> : <Unset r={r} />) },
-    { key: 'priority', label: 'Priority', sort: (r) => r.data.priority, render: (r) => r.data.priority || <Unset r={r} /> },
+    { key: 'priority', label: 'Priority', sort: (r) => r.data.priority, render: (r) => (r.data.priority ? <Tag>{r.data.priority}</Tag> : <Unset r={r} />) },
     { key: 'status', label: 'Status', sort: (r) => r.data.status, render: (r) => (r.data.status ? <StatusBadge status={r.data.status} /> : <Unset r={r} />) },
     {
       key: 'outcome', label: 'Import', className: 'whitespace-nowrap', sort: (r) => r.outcome,

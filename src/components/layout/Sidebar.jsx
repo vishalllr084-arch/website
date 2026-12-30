@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ListFilter, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
-import { useUi } from '../../context/uiStore';
+import { usePageTheme, useUi } from '../../context/uiStore';
 import { useCan, useScope } from '../../hooks/useApp';
 import { Select } from '../common/Fields';
 import { NAV_GROUPS } from './navigation';
@@ -64,6 +64,8 @@ export function Sidebar({ open, onClose }) {
   const collapsed = useUi((s) => s.railCollapsed);
   const toggleRail = useUi((s) => s.toggleRail);
   const drawer = useRef(null);
+  const theme = usePageTheme();
+  const look = theme === 'dark' ? 'frame' : 'border-r bg-surface text-ink';
   useEffect(() => {
     if (open) drawer.current.showModal(); else drawer.current.close();
   }, [open]);
@@ -71,7 +73,7 @@ export function Sidebar({ open, onClose }) {
   const label = collapsed ? 'Expand navigation' : 'Collapse navigation';
   return (
     <>
-      <aside data-theme="dark" className={`frame sticky top-0 hidden h-dvh shrink-0 flex-col transition-[width] lg:flex ${collapsed ? 'w-17' : 'w-62'}`}>
+      <aside data-theme={theme} className={`${look} sticky top-0 hidden h-dvh shrink-0 flex-col transition-[width] lg:flex ${collapsed ? 'w-17' : 'w-62'}`}>
         <NavContent
           collapsed={collapsed}
           toggle={(
@@ -81,7 +83,7 @@ export function Sidebar({ open, onClose }) {
           )}
         />
       </aside>
-      <dialog ref={drawer} data-theme="dark" aria-label="Navigation" onClose={onClose} onClick={(e) => { if (e.target === drawer.current) onClose(); }} className="frame m-0 h-dvh max-h-none w-72 flex-col backdrop:bg-black/50 open:flex lg:!hidden">
+      <dialog ref={drawer} data-theme={theme} aria-label="Navigation" onClose={onClose} onClick={(e) => { if (e.target === drawer.current) onClose(); }} className={`${look} m-0 h-dvh max-h-none w-72 flex-col backdrop:bg-black/50 open:flex lg:!hidden`}>
         {open && <NavContent onNavigate={onClose} />}
       </dialog>
     </>

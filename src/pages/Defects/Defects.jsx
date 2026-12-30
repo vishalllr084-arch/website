@@ -76,7 +76,7 @@ export default function Defects() {
     { key: 'id', label: 'ID', className: 'whitespace-nowrap text-muted' },
     { key: 'title', label: 'Defect', className: 'min-w-64', render: (d) => <>{link(d)}<span className="block text-muted">{lookup.projectName(d.projectId)}, {d.module}{d.caseId && <>, <Link className="link whitespace-nowrap" to={`/cases/${d.caseId}`}>{d.caseId}</Link></>}</span></> },
     { key: 'severity', label: 'Severity', sort: (d) => IMPORTANCE.indexOf(d.severity), render: (d) => <Tag>{d.severity}</Tag> },
-    { key: 'priority', label: 'Priority' },
+    { key: 'priority', label: 'Priority', render: (d) => <Tag>{d.priority}</Tag> },
     { key: 'status', label: 'Status', sort: (d) => DEFECT_STATUSES.indexOf(d.status), render: (d) => <><DefectStatusMenu defect={d} /><RetestHint defect={d} latest={latest} /></> },
     { key: 'assignedTo', label: 'Assigned to', sort: (d) => (d.assignedTo ? lookup.userName(d.assignedTo) : ''), render: (d) => <DefectAssignMenu defect={d} /> },
     { key: 'dueDate', label: 'Due', render: (d) => <DueDate defect={d} /> },

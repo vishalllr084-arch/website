@@ -40,7 +40,7 @@ export default function SuiteDetail() {
     { key: 'name', label: 'Test case', className: 'min-w-64', render: (c) => <Link className="row-link" to={`/cases/${c.id}`}>{c.name}</Link> },
     { key: 'enhancement', label: 'Enhancement', className: 'min-w-40', render: (c) => (c.enhancement ? <Link className="link" to={enhancementLink(c.enhancement)}>{c.enhancement}</Link> : <span className="text-muted">None</span>) },
     { key: 'importance', label: 'Importance', render: (c) => <Tag>{c.importance}</Tag> },
-    { key: 'priority', label: 'Priority' },
+    { key: 'priority', label: 'Priority', render: (c) => <Tag>{c.priority}</Tag> },
     { key: 'assignedTo', label: 'Assigned to', sort: (c) => lookup.userName(c.assignedTo), render: (c) => <Person user={lookup.user(c.assignedTo)} /> },
     { key: 'status', label: 'Status', render: (c) => <ResultMenu testCase={c} run={openRuns.get(c.id)} status={c.status} /> },
   ];
